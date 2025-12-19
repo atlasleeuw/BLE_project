@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  ble-dashboard:
+    build: .
+    container_name: ble-scanner-dashboard
+    ports:
+      - "5000:5000" # Map naar poort 5000 op host
+    volumes:
+      - ./backend:/app # Mount code voor development
+      - ble-data:/app/data # Persistent volume voor database
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+    restart: unless-stopped
+    networks:
+      - ble-network
+
+networks:
+  ble-network:
+    driver: bridge
+
+volumes:
+  ble-data:
+    driver: local
