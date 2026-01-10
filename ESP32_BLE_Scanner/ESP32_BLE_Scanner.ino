@@ -1,3 +1,5 @@
+#include <dummy.h>
+
 #include <BLEDevice.h>
 #include <BLEUtils.h>
 #include <BLEScan.h>
@@ -7,13 +9,13 @@
 #include <ArduinoJson.h>
 
 // WiFi credentials
-const char* ssid = "YOUR_WIFI_SSID";
-const char* password = "YOUR_WIFI_PASSWORD";
+const char* ssid = "WIFI_NAAM";
+const char* password = "WACHTWOORD";
 
 // Server endpoint
 // SECURITY NOTE: Dit gebruikt HTTP (onveilig). Voor productie moet dit HTTPS zijn
 // om Man-in-the-Middle attacks te voorkomen. Data wordt nu in plaintext verzonden.
-const char* serverUrl = "http://10.150.58.111/api/data";
+const char* serverUrl = "http:IP_VAN_LAPTOP:5000/api/data";
 
 // BLE scan parameters
 const int scanTime = 5; // Scan tijd in seconden
@@ -54,9 +56,9 @@ void loop() {
     // Start BLE scan
     BLEScanResults foundDevices = pBLEScan->start(scanTime, false);
     int deviceCount = foundDevices.getCount();
-    
+
     Serial.printf("Aantal gevonden apparaten: %d\n", deviceCount);
-    
+
     // Verwerk elk gevonden apparaat
     for (int i = 0; i < deviceCount; i++) {
         BLEAdvertisedDevice device = foundDevices.getDevice(i);
