@@ -1,5 +1,3 @@
-#include <dummy.h>
-
 #include <BLEDevice.h>
 #include <BLEUtils.h>
 #include <BLEScan.h>
@@ -8,86 +6,114 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
-// WiFi credentials
-const char* ssid = "WIFI_NAAM";
-const char* password = "WACHTWOORD";
 
-// Server endpoint
-// SECURITY NOTE: Dit gebruikt HTTP (onveilig). Voor productie moet dit HTTPS zijn
-// om Man-in-the-Middle attacks te voorkomen. Data wordt nu in plaintext verzonden.
-const char* serverUrl = "http:IP_VAN_LAPTOP:5000/api/data";
+// DISCLAIMER, onze gebruikt ESP32-C3 heeft geen 5GHz antenne dus kan mogelijks niet werken op normale Wifi Netwerken maar dit zou wel moeten gaan met een hotspot waarbij je "maximaliseer compatibiliteit" aanzet
+// ================= CONFIGURATIE =================
+// Vul hier je gegevens in
+const char* ssid = "NETWERK_NAAM";
+const char* password = "WACHTWOORD"; 
 
-// BLE scan parameters
-const int scanTime = 5; // Scan tijd in seconden
+// Server instellingen
+const char* serverUrl = "http://IP_SERVER:5000/api/data";
+const char* sensorId = "ingang_1";// vul hier naam van de sensor in voor duidelijker overzicht
+
+
+// Scan instellingen
+const int scanTime = 5; // Scan duur in seconden
 BLEScan* pBLEScan;
 
-// Sensor identificatie
-const char* sensorId = "ingang_1";
-
-// Callback class voor gevonden BLE devices
-class MyAdvertisedDeviceCallbacks: public BLEAdvertisedDeviceCallbacks {
-    void onResult(BLEAdvertisedDevice advertisedDevice) {
-        Serial.printf("Gevonden apparaat: %s\n", advertisedDevice.toString().c_str());
-    }
-};
+// Functie definities (zodat de volgorde niet uitmaakt)
+void connectToWiFi();
+void sendDataToServer(String mac, String name, int rssi);
 
 void setup() {
     Serial.begin(115200);
-    Serial.println("ESP32 BLE Scanner gestart...");
     
-    // WiFi connectie opzetten
+    // BELANGRIJK VOOR ESP32-C3: 
+    // Wacht even zodat de USB verbinding actief is voordat we printen
+    delay(2000); 
+    
+    Serial.println("\n--- ESP32-C3 BLE Scanner Start ---");
+    
+    // 1. Verbind met WiFi
     connectToWiFi();
     
-    // BLE initialiseren
-    Serial.println("Initialiseren van BLE...");
+    // 2. Initialiseer BLE
+    Serial.println("BLE Configureren...");
     BLEDevice::init("");
     pBLEScan = BLEDevice::getScan();
-    pBLEScan->setAdvertisedDeviceCallbacks(new MyAdvertisedDeviceCallbacks());
-    pBLEScan->setActiveScan(true); // Actieve scan voor meer info
+    pBLEScan->setActiveScan(true); // Active scan haalt meer data op (zoals namen)
     pBLEScan->setInterval(100);
     pBLEScan->setWindow(99);
     
-    Serial.println("BLE Scanner klaar!");
+    Serial.println("Setup voltooid. Start scannen...");
 }
 
 void loop() {
-    Serial.println("\n--- Nieuwe scan gestart ---");
+    // Check altijd of WiFi nog werkt, anders herverbinden
+    if (WiFi.status() != WL_CONNECTED) {
+        connectToWiFi();
+    }
+
+    Serial.println("\n--- Start Scan ---");
     
-    // Start BLE scan
-    BLEScanResults foundDevices = pBLEScan->start(scanTime, false);
-    int deviceCount = foundDevices.getCount();
+    // Start de scan (dit blokkeert de code voor 'scanTime' seconden)
+    BLEScanResults* foundDevices = pBLEScan->start(scanTime, false);
+    int deviceCount = foundDevices->getCount();
+    
+    Serial.printf("Apparaten gevonden: %d\n", deviceCount);
 
-    Serial.printf("Aantal gevonden apparaten: %d\n", deviceCount);
-
-    // Verwerk elk gevonden apparaat
+    // Loop door alle gevonden apparaten
     for (int i = 0; i < deviceCount; i++) {
-        BLEAdvertisedDevice device = foundDevices.getDevice(i);
+        BLEAdvertisedDevice device = foundDevices->getDevice(i);
         
-        // Haal data op
+        // Data ophalen
         String macAddress = device.getAddress().toString().c_str();
-        String deviceName = device.haveName() ? device.getName().c_str() : "Unknown";
         int rssi = device.getRSSI();
         
-        Serial.printf("\nApparaat %d:\n", i + 1);
-        Serial.printf("  MAC: %s\n", macAddress.c_str());
-        Serial.printf("  Naam: %s\n", deviceName.c_str());
-        Serial.printf("  RSSI: %d dBm\n", rssi);
+        // VEILIGE MANIER OM NAAM OP TE HALEN
+        // We forceren een kopie naar een String object om crashes te voorkomen
+        String deviceName = "Unknown";
+        if (device.haveName()) {
+            deviceName = String(device.getName().c_str());
+        }
         
-        // Verstuur data naar server
+        Serial.printf("[%d] MAC: %s | RSSI: %d | Naam: %s\n", i+1, macAddress.c_str(), rssi, deviceName.c_str());
+        
+        // Verstuur direct naar de server
         sendDataToServer(macAddress, deviceName, rssi);
         
-        delay(100); // Korte pauze tussen requests
+        // Kleine pauze om de WiFi stack niet te overbelasten
+        delay(50); 
     }
-    // BELANGRIJK: Clear results om geheugenproblemen te voorkomen
+    
+    // CRUCIAAL: Geheugen opschonen voor de volgende ronde!
     pBLEScan->clearResults();
     
-    delay(2000); // Wacht 2 seconden voor volgende scan
+    Serial.println("Scan ronde klaar. Wachten...");
+    delay(2000);
 }
 
 void connectToWiFi() {
-    Serial.println("\nVerbinden met WiFi...");
+    // Check of we al verbonden zijn. Zo ja: doe niks.
+    if (WiFi.status() == WL_CONNECTED) {
+        return;
+    }
+
+    Serial.println("\nWiFi verbinding herstellen...");
+    
+    // TRUC: Zet WiFi even helemaal UIT en weer AAN om de "sta is connecting" error te resetten
+    WiFi.disconnect(true);  // Verbreek oude pogingen
+    delay(100);
+    WiFi.mode(WIFI_STA);    // Forceer Station modus
+    delay(100);
+
+    Serial.print("Verbinden met: ");
+    Serial.println(ssid);
+    
     WiFi.begin(ssid, password);
     
+    // We geven hem nu iets meer tijd (10 seconden)
     int attempts = 0;
     while (WiFi.status() != WL_CONNECTED && attempts < 20) {
         delay(500);
@@ -96,83 +122,46 @@ void connectToWiFi() {
     }
     
     if (WiFi.status() == WL_CONNECTED) {
-        Serial.println("\nWiFi verbonden!");
-        Serial.print("IP adres: ");
+        Serial.println("\n✅ WiFi Verbonden!");
+        Serial.print("IP: ");
         Serial.println(WiFi.localIP());
     } else {
-        Serial.println("\nWiFi verbinding mislukt!");
+        Serial.println("\n❌ WiFi lukt nog niet. We proberen het na de volgende scan weer.");
     }
 }
 
 void sendDataToServer(String mac, String name, int rssi) {
-    // Controleer WiFi verbinding
-    if (WiFi.status() != WL_CONNECTED) {
-        Serial.println("Geen WiFi verbinding, data niet verzonden");
-        return;
-    }
+    if (WiFi.status() != WL_CONNECTED) return;
     
     HTTPClient http;
-    
-    // SECURITY WARNING: HTTP is onveilig!
-    // Voor productie omgeving:
-    // 1. Gebruik HTTPS met certificaat validatie
-    // 2. Implementeer API key authenticatie in de header
-    // 3. Gebruik TLS 1.2 of hoger
-    // Voorbeeld: http.begin(serverUrl, root_ca); voor HTTPS
     http.begin(serverUrl);
-    
-    // Set headers
     http.addHeader("Content-Type", "application/json");
-    // SECURITY: Voeg hier een API key toe voor authenticatie
-    // http.addHeader("X-API-Key", "your_secure_api_key");
     
-    // Maak JSON object
-    StaticJsonDocument<256> doc;
+    // GEBRUIK JsonDocument (Werkt met ArduinoJson v6 én v7)
+    // Geen vaste grootte meer nodig in v7
+    JsonDocument doc;
+    
     doc["sensor_id"] = sensorId;
     doc["mac"] = mac;
     doc["name"] = name;
     doc["rssi"] = rssi;
-    doc["timestamp"] = millis(); // Timestamp toevoegen
+    // timestamp doen we niet via millis() want dat is tijd sinds start, 
+    // beter om timestamp op de server toe te voegen bij ontvangst.
     
-    // Serialize JSON
     String jsonString;
     serializeJson(doc, jsonString);
     
-    Serial.println("Verzenden naar server:");
-    Serial.println(jsonString);
-    
-    // Verstuur POST request
+    // POST Request
     int httpResponseCode = http.POST(jsonString);
     
     if (httpResponseCode > 0) {
-        Serial.printf("HTTP Response code: %d\n", httpResponseCode);
-        String response = http.getString();
-        Serial.println("Response: " + response);
+        // Succes (200 of 201)
+        // Serial.printf("Verzonden! Code: %d\n", httpResponseCode);
     } else {
-        Serial.printf("Error code: %d\n", httpResponseCode);
-        Serial.println("Error: " + http.errorToString(httpResponseCode));
+        Serial.printf("HTTP Fout bij %s: %s\n", mac.c_str(), http.errorToString(httpResponseCode).c_str());
     }
     
+    // Sluit verbinding
     http.end();
 }
 
-// CYBERSECURITY OPMERKINGEN:
-// ===========================
-// 1. HTTPS/TLS Encryptie: De huidige implementatie gebruikt HTTP wat onveilig is.
-//    Data wordt in plaintext verzonden en kan onderschept worden.
-//    Implementeer WiFiClientSecure voor HTTPS verbindingen.
-//
-// 2. Certificaat Validatie: Bij gebruik van HTTPS moet het server certificaat
-//    gevalideerd worden om MITM attacks te voorkomen.
-//
-// 3. API Authenticatie: Voeg API keys of tokens toe in HTTP headers om
-//    ongeautoriseerde toegang tot de API te voorkomen.
-//
-// 4. Data Encryptie: Overweeg end-to-end encryptie voor gevoelige MAC adressen
-//    die personen kunnen identificeren (GDPR compliance).
-//
-// 5. Firmware Updates: Implementeer OTA (Over-The-Air) updates met digitale
-//    signatures om gecompromitteerde firmware te voorkomen.
-//
-// 6. Netwerk Segmentatie: Plaats IoT apparaten in een apart VLAN gescheiden
-//    van kritieke systemen.

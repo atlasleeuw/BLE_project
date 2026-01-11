@@ -3,296 +3,448 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BLE Scanner Dashboard - Campus Project</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: #333;
-        padding: 20px;
-        min-height: 100vh;
-      }
-
-      .container {
-        max-width: 1400px;
-        margin: 0 auto;
-      }
-
-      header {
-        background: white;
-        padding: 25px;
-        border-radius: 15px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        margin-bottom: 30px;
-      }
-
-      h1 {
-        color: #667eea;
-        font-size: 2.5em;
-        margin-bottom: 10px;
-      }
-
-      .subtitle {
-        color: #666;
-        font-size: 1.1em;
-      }
-
-      .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 20px;
-        margin-bottom: 30px;
-      }
-
-      .stat-card {
-        background: white;
-        padding: 25px;
-        border-radius: 15px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s ease;
-      }
-
-      .stat-card:hover {
-        transform: translateY(-5px);
-      }
-
-      .stat-card h3 {
-        color: #667eea;
-        font-size: 0.9em;
-        text-transform: uppercase;
-        margin-bottom: 10px;
-      }
-
-      .stat-value {
-        font-size: 2.5em;
-        font-weight: bold;
-        color: #333;
-      }
-
-      .devices-container {
-        background: white;
-        padding: 30px;
-        border-radius: 15px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      }
-
-      .section-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-      }
-
-      h2 {
-        color: #667eea;
-        font-size: 1.8em;
-      }
-
-      .refresh-btn {
-        background: #667eea;
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 1em;
-        transition: background 0.3s ease;
-      }
-
-      .refresh-btn:hover {
-        background: #5568d3;
-      }
-
-      .devices-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-      }
-
-      .devices-table thead {
-        background: #f8f9fa;
-      }
-
-      .devices-table th {
-        padding: 15px;
-        text-align: left;
-        font-weight: 600;
-        color: #667eea;
-        border-bottom: 2px solid #667eea;
-      }
-
-      .devices-table td {
-        padding: 15px;
-        border-bottom: 1px solid #e0e0e0;
-      }
-
-      .devices-table tbody tr:hover {
-        background: #f8f9fa;
-      }
-
-      .rssi-indicator {
-        display: inline-block;
-        padding: 5px 12px;
-        border-radius: 20px;
-        font-weight: bold;
-        font-size: 0.9em;
-      }
-
-      .rssi-excellent {
-        background: #4caf50;
-        color: white;
-      }
-
-      .rssi-good {
-        background: #8bc34a;
-        color: white;
-      }
-
-      .rssi-fair {
-        background: #ffc107;
-        color: #333;
-      }
-
-      .rssi-poor {
-        background: #ff9800;
-        color: white;
-      }
-
-      .rssi-bad {
-        background: #f44336;
-        color: white;
-      }
-
-      .mac-address {
-        font-family: "Courier New", monospace;
-        background: #f0f0f0;
-        padding: 5px 10px;
-        border-radius: 5px;
-        font-size: 0.9em;
-      }
-
-      .sensor-badge {
-        display: inline-block;
-        padding: 5px 12px;
-        background: #764ba2;
-        color: white;
-        border-radius: 20px;
-        font-size: 0.85em;
-      }
-
-      .loading {
-        text-align: center;
-        padding: 40px;
-        color: #666;
-      }
-
-      .timestamp {
-        color: #999;
-        font-size: 0.85em;
-      }
-
-      .auto-refresh {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        color: #666;
-        font-size: 0.9em;
-      }
-
-      .status-dot {
-        width: 10px;
-        height: 10px;
-        background: #4caf50;
-        border-radius: 50%;
-        animation: pulse 2s infinite;
-      }
-
-      @keyframes pulse {
-        0%,
-        100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.5;
-        }
-      }
-    </style>
+    <title>BLE Scanner Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
   </head>
   <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="navbar-container">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+          <i class="fas fa-wifi"></i>
+          BLE Dashboard
+        </a>
+        <ul class="navbar-menu">
+          <li>
+            <a
+              href="{{ url_for('index') }}"
+              class="{% if active_page == 'dashboard' %}active{% endif %}"
+              onclick="setActive(event); scrollToTop()"
+              ><i class="fas fa-home"></i> Dashboard</a
+            >
+          </li>
+          <li>
+            <a
+              href="#devices"
+              onclick="setActive(event); scrollToDevices(event)"
+              ><i class="fas fa-table"></i> Devices</a
+            >
+          </li>
+          <li>
+            <a
+              href="{{ url_for('team') }}"
+              class="{% if active_page == 'team' %}active{% endif %}"
+              onclick="setActive(event)"
+              ><i class="fas fa-users"></i> Team</a
+            >
+          </li>
+        </ul>
+        <div class="navbar-status">
+          <div class="live-dot"></div>
+          Live
+        </div>
+      </div>
+    </nav>
+
     <div class="container">
+      <!-- Header -->
       <header>
-        <h1>🔍 BLE Scanner Dashboard</h1>
-        <p class="subtitle">
-          Real-time Bluetooth Low Energy Monitoring - Campus Project
-        </p>
+        <div class="header-left">
+          <h1><i class="fas fa-chart-line"></i> Dashboard Overview</h1>
+          <p>Real-time Bluetooth Low Energy Device Monitoring</p>
+        </div>
+        <div class="header-right">
+          <button
+            class="btn btn-primary"
+            onclick="loadData()"
+            style="width: auto; padding: 10px 20px"
+          >
+            <i class="fas fa-sync-alt"></i> Refresh Data
+          </button>
+        </div>
       </header>
 
+      <!-- Stats Grid -->
       <div class="stats-grid">
         <div class="stat-card">
-          <h3>📊 Totaal Scans</h3>
+          <div class="stat-header">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+          </div>
+          <div class="stat-label">Total Scans</div>
           <div class="stat-value" id="totalScans">-</div>
         </div>
         <div class="stat-card">
-          <h3>📱 Unieke Apparaten</h3>
+          <div class="stat-header">
+            <div class="stat-icon"><i class="fas fa-mobile-alt"></i></div>
+          </div>
+          <div class="stat-label">Unique Devices</div>
           <div class="stat-value" id="uniqueDevices">-</div>
         </div>
         <div class="stat-card">
-          <h3>🎯 Actieve Sensoren</h3>
+          <div class="stat-header">
+            <div class="stat-icon"><i class="fas fa-broadcast-tower"></i></div>
+          </div>
+          <div class="stat-label">Active Sensors</div>
           <div class="stat-value" id="activeSensors">-</div>
         </div>
         <div class="stat-card">
-          <h3>⏱️ Laatste Update</h3>
-          <div class="stat-value" id="lastUpdate" style="font-size: 1.5em">
+          <div class="stat-header">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+          </div>
+          <div class="stat-label">Last Update</div>
+          <div class="stat-value" id="lastUpdate" style="font-size: 1.6em">
             --:--
           </div>
         </div>
       </div>
 
-      <div class="devices-container">
-        <div class="section-header">
-          <h2>📡 Gevonden BLE Apparaten</h2>
-          <div style="display: flex; gap: 15px; align-items: center">
-            <div class="auto-refresh">
-              <div class="status-dot"></div>
-              Auto-refresh: 5s
-            </div>
-            <button class="refresh-btn" onclick="loadData()">
-              🔄 Ververs Nu
+      <!-- Dashboard Layout -->
+      <div class="dashboard-layout">
+        <!-- Main Content -->
+        <div class="main-content">
+          <!-- Campus Map -->
+          <div class="map-panel">
+            <button class="map-toggle-btn">
+              <i class="fas fa-chevron-up"></i>
+              <span>Campus Plattegrond</span>
             </button>
+            <div class="map-content" id="mapContent">
+              <div class="map-container">
+                <div
+                  style="
+                    position: relative;
+                    background: transparent;
+                    border-radius: 8px;
+                    padding: 10px;
+                    max-width: 800px;
+                    margin: 0 auto;
+                  "
+                >
+                  <img
+                    src="/static/campus-map.png"
+                    alt="Campus Ellermanstraat"
+                    style="
+                      width: 100%;
+                      height: auto;
+                      display: block;
+                      border-radius: 8px;
+                      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                    "
+                  />
+
+                  <!-- Sensor Markers Overlay -->
+                  <div
+                    id="sensor-1"
+                    class="sensor-marker-overlay active"
+                    data-sensor="ingang_1"
+                    style="position: absolute; bottom: 8%; left: 47%"
+                  >
+                    <div class="sensor-dot">
+                      <div class="sensor-pulse"></div>
+                      <span class="sensor-number">1</span>
+                    </div>
+                  </div>
+
+                  <div
+                    id="sensor-2"
+                    class="sensor-marker-overlay"
+                    data-sensor="sensor_2"
+                    style="position: absolute; top: 18%; left: 17%"
+                  >
+                    <div class="sensor-dot inactive">
+                      <span class="sensor-number">2</span>
+                    </div>
+                  </div>
+
+                  <div
+                    id="sensor-3"
+                    class="sensor-marker-overlay"
+                    data-sensor="sensor_3"
+                    style="position: absolute; top: 40%; left: 3%"
+                  >
+                    <div class="sensor-dot inactive">
+                      <span class="sensor-number">3</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="map-legend">
+                  <div class="legend-item">
+                    <div class="legend-dot active"></div>
+                    <span>Actieve Sensor</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-dot inactive"></div>
+                    <span>Geplande Sensor</span>
+                  </div>
+                  <div class="legend-item">
+                    <div
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        background: #48bb78;
+                        border-radius: 2px;
+                      "
+                    ></div>
+                    <span>Hoofdingang</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="chart-row">
+            <div class="chart-panel">
+              <div class="panel-header">
+                <h3><i class="fas fa-chart-pie"></i> Vendor Distribution</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="vendorChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-panel">
+              <div class="panel-header">
+                <h3><i class="fas fa-signal"></i> Signal Strength</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="rssiChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="filter-panel" style="margin-bottom: 25px">
+            <h3><i class="fas fa-filter"></i> Filters</h3>
+
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+              "
+            >
+              <div class="filter-group" style="margin-bottom: 0">
+                <label><i class="fas fa-clock"></i> Tijdsbereik</label>
+                <select id="timeFilter">
+                  <option value="0.17">Laatste 10 minuten</option>
+                  <option value="0.25">Laatste 15 minuten</option>
+                  <option value="0.5">Laatste 30 minuten</option>
+                  <option value="1">Laatste uur</option>
+                  <option value="2" selected>Laatste 2 uur</option>
+                  <option value="6">Laatste 6 uur</option>
+                  <option value="24">Laatste 24 uur</option>
+                  <option value="168">Laatste week</option>
+                </select>
+              </div>
+
+              <div class="filter-group" style="margin-bottom: 0">
+                <label><i class="fas fa-list-ol"></i> Max. aantal</label>
+                <select id="limitFilter">
+                  <option value="25">25 devices</option>
+                  <option value="50" selected>50 devices</option>
+                  <option value="100">100 devices</option>
+                  <option value="200">200 devices</option>
+                  <option value="500">500 devices</option>
+                  <option value="9999">Geen maximum</option>
+                </select>
+              </div>
+
+              <div class="filter-group" style="margin-bottom: 0">
+                <label><i class="fas fa-broadcast-tower"></i> Sensor</label>
+                <select id="sensorFilter">
+                  <option value="">All Sensors</option>
+                </select>
+              </div>
+
+              <div class="filter-group" style="margin-bottom: 0">
+                <label><i class="fas fa-building"></i> Vendor</label>
+                <select id="vendorFilter">
+                  <option value="">All Vendors</option>
+                </select>
+              </div>
+
+              <div class="filter-group" style="margin-bottom: 0">
+                <label><i class="fas fa-search"></i> Search</label>
+                <input
+                  type="text"
+                  id="searchInput"
+                  placeholder="MAC address or device name..."
+                />
+              </div>
+
+              <div class="filter-group" style="margin-bottom: 0">
+                <label><i class="fas fa-signal"></i> Minimum RSSI</label>
+                <input
+                  type="range"
+                  id="rssiFilter"
+                  min="-100"
+                  max="-30"
+                  value="-100"
+                  oninput="updateRSSILabel()"
+                />
+                <div class="rssi-value" id="rssiLabel">-100 dBm</div>
+              </div>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                margin-top: 15px;
+                flex-wrap: wrap;
+                align-items: center;
+              "
+            >
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  font-weight: 500;
+                  cursor: pointer;
+                "
+              >
+                <input
+                  type="checkbox"
+                  id="hasNameFilter"
+                  style="width: auto; cursor: pointer"
+                />
+                <span style="font-size: 0.9em">Met apparaatnaam</span>
+              </label>
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  font-weight: 500;
+                  cursor: pointer;
+                "
+              >
+                <input
+                  type="checkbox"
+                  id="knownVendorFilter"
+                  style="width: auto; cursor: pointer"
+                />
+                <span style="font-size: 0.9em">Gekende vendor</span>
+              </label>
+
+              <button
+                class="btn btn-primary"
+                onclick="applyFiltersAndReload()"
+                style="margin-left: auto; width: auto; padding: 10px 24px"
+              >
+                <i class="fas fa-filter"></i> Toepassen
+              </button>
+
+              <button
+                class="btn btn-secondary"
+                onclick="clearFilters()"
+                style="width: auto; padding: 10px 24px"
+              >
+                <i class="fas fa-redo"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Devices Table -->
+          <div class="devices-panel" id="devices">
+            <div class="panel-header">
+              <h3>
+                <i class="fas fa-list"></i> Detected Devices
+                <span
+                  id="deviceCount"
+                  style="color: #a0aec0; font-size: 0.9em"
+                ></span>
+              </h3>
+            </div>
+
+            <div class="filter-tags" id="activeFilters"></div>
+
+            <div id="devicesTable">
+              <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading devices...</p>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div id="devicesTable">
-          <div class="loading">Laden van data...</div>
-        </div>
+        <!-- Sidebar verwijderd - filters zijn nu bij devices -->
       </div>
     </div>
 
     <script>
-      // Haal statistieken op
+      let allDevices = [];
+      let vendorChart = null;
+      let rssiChart = null;
+      let recentDevices = [];
+
+      function updateRSSILabel() {
+        const value = document.getElementById("rssiFilter").value;
+        document.getElementById("rssiLabel").textContent = value + " dBm";
+      }
+
       async function loadStats() {
         try {
           const response = await fetch("/api/stats");
           const stats = await response.json();
 
-          document.getElementById("totalScans").textContent =
-            stats.total_scans.toLocaleString();
-          document.getElementById("uniqueDevices").textContent =
-            stats.unique_devices;
-          document.getElementById("activeSensors").textContent =
-            stats.sensors.length;
+          animateValue("totalScans", stats.total_scans);
+          animateValue("uniqueDevices", stats.unique_devices);
+          animateValue("activeSensors", stats.sensors.length);
+
+          const sensorFilter = document.getElementById("sensorFilter");
+          const currentSensor = sensorFilter.value;
+          sensorFilter.innerHTML =
+            '<option value="">All Sensors</option>' +
+            stats.sensors
+              .map(
+                (s) =>
+                  `<option value="${s.sensor_id}" ${
+                    s.sensor_id === currentSensor ? "selected" : ""
+                  }>${s.sensor_id} (${s.count})</option>`
+              )
+              .join("");
         } catch (error) {
           console.error("Error loading stats:", error);
         }
       }
 
-      // Bepaal RSSI klasse voor kleuraanduiding
+      function animateValue(id, target) {
+        const element = document.getElementById(id);
+        const current =
+          parseInt(element.textContent.replace(/[^0-9]/g, "")) || 0;
+
+        if (current === target) return;
+
+        const duration = 800;
+        const steps = 30;
+        const stepValue = (target - current) / steps;
+        const stepDuration = duration / steps;
+        let currentStep = 0;
+
+        const interval = setInterval(() => {
+          currentStep++;
+          const value = Math.round(current + stepValue * currentStep);
+          element.textContent = value.toLocaleString();
+
+          if (currentStep >= steps) {
+            element.textContent = target.toLocaleString();
+            clearInterval(interval);
+          }
+        }, stepDuration);
+      }
+
       function getRSSIClass(rssi) {
         if (rssi >= -50) return "rssi-excellent";
         if (rssi >= -60) return "rssi-good";
@@ -301,58 +453,53 @@
         return "rssi-bad";
       }
 
-      // Format timestamp
       function formatTimestamp(timestamp) {
-        const date = new Date(timestamp);
-        return date.toLocaleTimeString("nl-NL");
+        // SQLite timestamps zijn in UTC, voeg 'Z' toe om dit aan te geven
+        const date = new Date(
+          timestamp.includes("Z") ? timestamp : timestamp + "Z"
+        );
+        return date.toLocaleTimeString("nl-NL", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
       }
 
-      // Haal unieke devices op
+      function getVendorIcon(vendor) {
+        if (!vendor || vendor === "Unknown")
+          return '<i class="fas fa-question-circle"></i>';
+        if (vendor.includes("Random") || vendor.includes("Privacy"))
+          return '<i class="fas fa-user-secret"></i>';
+        if (vendor.toLowerCase().includes("apple"))
+          return '<i class="fab fa-apple"></i>';
+        if (vendor.toLowerCase().includes("samsung"))
+          return '<i class="fas fa-mobile"></i>';
+        if (vendor.toLowerCase().includes("google"))
+          return '<i class="fab fa-google"></i>';
+        return '<i class="fas fa-microchip"></i>';
+      }
+
       async function loadDevices() {
         try {
-          const response = await fetch("/api/devices/unique");
-          const devices = await response.json();
+          // Haal tijd en limit filters op
+          const hours = parseInt(document.getElementById("timeFilter").value);
+          const limit = parseInt(document.getElementById("limitFilter").value);
 
-          const tableHTML = `
-                    <table class="devices-table">
-                        <thead>
-                            <tr>
-                                <th>MAC Adres</th>
-                                <th>Apparaat Naam</th>
-                                <th>RSSI</th>
-                                <th>Sensor</th>
-                                <th>Laatst Gezien</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${devices
-                              .map(
-                                (device) => `
-                                <tr>
-                                    <td><span class="mac-address">${
-                                      device.mac
-                                    }</span></td>
-                                    <td>${device.name}</td>
-                                    <td><span class="rssi-indicator ${getRSSIClass(
-                                      device.rssi
-                                    )}">${device.rssi} dBm</span></td>
-                                    <td><span class="sensor-badge">${
-                                      device.sensor_id
-                                    }</span></td>
-                                    <td class="timestamp">${formatTimestamp(
-                                      device.last_seen
-                                    )}</td>
-                                </tr>
-                            `
-                              )
-                              .join("")}
-                        </tbody>
-                    </table>
-                `;
+          const response = await fetch(
+            `/api/devices/unique?limit=${limit}&hours=${hours}`
+          );
+          const newDevices = await response.json();
 
-          document.getElementById("devicesTable").innerHTML = tableHTML;
+          // Update device count
+          document.getElementById(
+            "deviceCount"
+          ).textContent = `(${newDevices.length})`;
 
-          // Update last update tijd
+          allDevices = newDevices;
+
+          updateVendorFilter();
+          applyFilters();
+          updateCharts();
+
           const now = new Date();
           document.getElementById("lastUpdate").textContent =
             now.toLocaleTimeString("nl-NL", {
@@ -362,19 +509,514 @@
         } catch (error) {
           console.error("Error loading devices:", error);
           document.getElementById("devicesTable").innerHTML =
-            '<div class="loading">❌ Fout bij laden van data</div>';
+            '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading data</p></div>';
         }
       }
 
-      // Laad alle data
+      function updateVendorFilter() {
+        const vendors = [
+          ...new Set(allDevices.map((d) => d.vendor || "Unknown")),
+        ].sort();
+        const vendorFilter = document.getElementById("vendorFilter");
+        const currentVendor = vendorFilter.value;
+
+        vendorFilter.innerHTML =
+          '<option value="">All Vendors</option>' +
+          vendors
+            .map(
+              (v) =>
+                `<option value="${v}" ${
+                  v === currentVendor ? "selected" : ""
+                }>${v}</option>`
+            )
+            .join("");
+      }
+
+      function applyFilters() {
+        const searchTerm = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const sensorFilter = document.getElementById("sensorFilter").value;
+        const vendorFilter = document.getElementById("vendorFilter").value;
+        const rssiFilter = parseInt(
+          document.getElementById("rssiFilter").value
+        );
+        const hasNameFilter = document.getElementById("hasNameFilter").checked;
+        const knownVendorFilter =
+          document.getElementById("knownVendorFilter").checked;
+
+        let filtered = allDevices.filter((device) => {
+          const matchesSearch =
+            !searchTerm ||
+            device.mac.toLowerCase().includes(searchTerm) ||
+            device.name.toLowerCase().includes(searchTerm);
+
+          const matchesSensor =
+            !sensorFilter || device.sensor_id === sensorFilter;
+          const matchesVendor =
+            !vendorFilter || (device.vendor || "Unknown") === vendorFilter;
+          const matchesRSSI = device.rssi >= rssiFilter;
+
+          // Quick filters
+          const matchesHasName =
+            !hasNameFilter ||
+            (device.name &&
+              device.name !== "Unknown" &&
+              device.name.trim() !== "");
+          const matchesKnownVendor =
+            !knownVendorFilter ||
+            (device.vendor &&
+              device.vendor !== "Unknown" &&
+              !device.vendor.includes("Privacy") &&
+              !device.vendor.includes("Random"));
+
+          return (
+            matchesSearch &&
+            matchesSensor &&
+            matchesVendor &&
+            matchesRSSI &&
+            matchesHasName &&
+            matchesKnownVendor
+          );
+        });
+
+        displayDevices(filtered);
+        updateActiveFilters(
+          searchTerm,
+          sensorFilter,
+          vendorFilter,
+          rssiFilter,
+          hasNameFilter,
+          knownVendorFilter
+        );
+        updateChartsWithData(filtered); // Update charts met gefilterde data
+      }
+
+      function displayDevices(devices) {
+        if (devices.length === 0) {
+          document.getElementById("devicesTable").innerHTML =
+            '<div class="empty-state"><i class="fas fa-search"></i><p>No devices found</p></div>';
+          return;
+        }
+
+        const tableHTML = `
+          <table class="devices-table">
+            <thead>
+              <tr>
+                <th>MAC Address</th>
+                <th>Device Name</th>
+                <th>Vendor</th>
+                <th>RSSI</th>
+                <th>Sensor</th>
+                <th>Last Seen</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${devices
+                .map(
+                  (device) => `
+                <tr>
+                  <td><span class="mac-address">${device.mac}</span></td>
+                  <td><span class="device-name">${device.name}</span></td>
+                  <td>
+                    <span class="vendor-badge">
+                      ${getVendorIcon(device.vendor)}
+                      ${device.vendor || "Unknown"}
+                    </span>
+                  </td>
+                  <td><span class="rssi-badge ${getRSSIClass(device.rssi)}">${
+                    device.rssi
+                  } dBm</span></td>
+                  <td><span class="sensor-badge">${device.sensor_id}</span></td>
+                  <td><span class="timestamp">${formatTimestamp(
+                    device.last_seen
+                  )}</span></td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+
+        document.getElementById("devicesTable").innerHTML = tableHTML;
+      }
+
+      function updateActiveFilters(
+        search,
+        sensor,
+        vendor,
+        rssi,
+        hasName,
+        knownVendor
+      ) {
+        const activeFilters = document.getElementById("activeFilters");
+        let tags = [];
+
+        if (search) tags.push({ label: `Search: ${search}`, type: "search" });
+        if (sensor) tags.push({ label: `Sensor: ${sensor}`, type: "sensor" });
+        if (vendor) tags.push({ label: `Vendor: ${vendor}`, type: "vendor" });
+        if (rssi > -100)
+          tags.push({ label: `RSSI ≥ ${rssi} dBm`, type: "rssi" });
+        if (hasName) tags.push({ label: "Met apparaatnaam", type: "hasName" });
+        if (knownVendor)
+          tags.push({ label: "Gekende vendor", type: "knownVendor" });
+
+        if (tags.length === 0) {
+          activeFilters.innerHTML = "";
+          return;
+        }
+
+        activeFilters.innerHTML = tags
+          .map(
+            (tag) => `
+          <span class="filter-tag">
+            <i class="fas fa-filter"></i>
+            ${tag.label}
+            <button onclick="removeFilter('${tag.type}')">&times;</button>
+          </span>
+        `
+          )
+          .join("");
+      }
+
+      function removeFilter(type) {
+        if (type === "search")
+          document.getElementById("searchInput").value = "";
+        if (type === "sensor")
+          document.getElementById("sensorFilter").value = "";
+        if (type === "vendor")
+          document.getElementById("vendorFilter").value = "";
+        if (type === "rssi") {
+          document.getElementById("rssiFilter").value = -100;
+          updateRSSILabel();
+        }
+        if (type === "hasName")
+          document.getElementById("hasNameFilter").checked = false;
+        if (type === "knownVendor")
+          document.getElementById("knownVendorFilter").checked = false;
+        applyFilters();
+      }
+
+      function clearFilters() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("sensorFilter").value = "";
+        document.getElementById("vendorFilter").value = "";
+        document.getElementById("rssiFilter").value = -100;
+        document.getElementById("hasNameFilter").checked = false;
+        document.getElementById("knownVendorFilter").checked = false;
+        document.getElementById("timeFilter").value = 2;
+        document.getElementById("limitFilter").value = 50;
+        updateRSSILabel();
+        applyFiltersAndReload();
+      }
+
+      function applyFiltersAndReload() {
+        // Herlaad devices met nieuwe tijd/limit instellingen
+        loadDevices().then(() => {
+          // Pas daarna de client-side filters toe
+          applyFilters();
+        });
+      }
+
+      function updateCharts() {
+        updateChartsWithData(allDevices);
+      }
+
+      function updateChartsWithData(devices) {
+        updateVendorChart(devices);
+        updateRSSIChart(devices);
+      }
+
+      function updateVendorChart(devices) {
+        // Groepeer in 3 categorieën
+        const categories = {
+          Known: 0,
+          Unknown: 0,
+          "Privacy (Random MAC)": 0,
+        };
+
+        devices.forEach((device) => {
+          const vendor = device.vendor || "Unknown";
+
+          if (vendor.includes("Privacy") || vendor.includes("Random MAC")) {
+            categories["Privacy (Random MAC)"]++;
+          } else if (vendor === "Unknown") {
+            categories["Unknown"]++;
+          } else {
+            categories["Known"]++;
+          }
+        });
+
+        const ctx = document.getElementById("vendorChart");
+
+        if (vendorChart) {
+          vendorChart.destroy();
+        }
+
+        vendorChart = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: Object.keys(categories),
+            datasets: [
+              {
+                data: Object.values(categories),
+                backgroundColor: [
+                  "#48bb78", // Groen voor gekend
+                  "#ed8936", // Oranje voor ongekend
+                  "#9f7aea", // Paars voor privacy
+                ],
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  padding: 12,
+                  font: { size: 11, family: "'Inter', sans-serif" },
+                  color: "#e5e7eb",
+                },
+              },
+            },
+            layout: {
+              padding: 4,
+            },
+          },
+        });
+      }
+
+      function updateRSSIChart(devices) {
+        const rssiRanges = {
+          "Excellent\n(-50 to 0)": 0,
+          "Good\n(-60 to -50)": 0,
+          "Fair\n(-70 to -60)": 0,
+          "Poor\n(-80 to -70)": 0,
+          "Bad\n(-100 to -80)": 0,
+        };
+
+        devices.forEach((device) => {
+          const rssi = device.rssi;
+          if (rssi >= -50) rssiRanges["Excellent\n(-50 to 0)"]++;
+          else if (rssi >= -60) rssiRanges["Good\n(-60 to -50)"]++;
+          else if (rssi >= -70) rssiRanges["Fair\n(-70 to -60)"]++;
+          else if (rssi >= -80) rssiRanges["Poor\n(-80 to -70)"]++;
+          else rssiRanges["Bad\n(-100 to -80)"]++;
+        });
+
+        const ctx = document.getElementById("rssiChart");
+
+        if (rssiChart) {
+          rssiChart.destroy();
+        }
+
+        rssiChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: Object.keys(rssiRanges),
+            datasets: [
+              {
+                label: "Device Count",
+                data: Object.values(rssiRanges),
+                backgroundColor: [
+                  "#48bb78",
+                  "#d9f99d",
+                  "#fef3c7",
+                  "#fed7aa",
+                  "#fecaca",
+                ],
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1,
+                  color: "#e5e7eb",
+                  font: { family: "'Inter', sans-serif" },
+                },
+                grid: { color: "rgba(148,163,184,0.35)" },
+              },
+              x: {
+                ticks: {
+                  color: "#e5e7eb",
+                  font: { family: "'Inter', sans-serif", size: 10 },
+                },
+                grid: { display: false },
+              },
+            },
+          },
+        });
+      }
+
       async function loadData() {
         await loadStats();
         await loadDevices();
+        updateSensorMarkers();
       }
 
-      // Initialiseer en start auto-refresh
+      function updateSensorMarkers() {
+        // Update sensor status based on recent data
+        const sensorOverlays = document.querySelectorAll(
+          ".sensor-marker-overlay"
+        );
+
+        sensorOverlays.forEach((overlay) => {
+          const sensorId = overlay.getAttribute("data-sensor");
+          const sensorDot = overlay.querySelector(".sensor-dot");
+
+          // Check if this sensor has recent data (within last 2 hours)
+          const sensorHasData = allDevices.some(
+            (device) => device.sensor_id === sensorId
+          );
+
+          if (sensorHasData) {
+            // Active sensor - green with pulse
+            sensorDot.classList.remove("inactive");
+
+            // Add pulse animation if not present
+            if (!sensorDot.querySelector(".sensor-pulse")) {
+              const pulse = document.createElement("div");
+              pulse.className = "sensor-pulse";
+              sensorDot.insertBefore(pulse, sensorDot.firstChild);
+            }
+          } else {
+            // Inactive sensor - gray
+            sensorDot.classList.add("inactive");
+
+            // Remove pulse animation
+            const pulse = sensorDot.querySelector(".sensor-pulse");
+            if (pulse) {
+              pulse.remove();
+            }
+          }
+        });
+      }
+
+      // Add hover tooltips for sensors (optional enhancement)
+      document.addEventListener("DOMContentLoaded", () => {
+        const sensorOverlays = document.querySelectorAll(
+          ".sensor-marker-overlay"
+        );
+
+        sensorOverlays.forEach((group) => {
+          group.addEventListener("mouseenter", (e) => {
+            const sensorId = group.getAttribute("data-sensor");
+            const deviceCount = allDevices.filter(
+              (d) => d.sensor_id === sensorId
+            ).length;
+            const isActive = deviceCount > 0;
+
+            // Create tooltip (simple implementation)
+            const tooltip = document.createElement("div");
+            tooltip.className = "sensor-hover-tooltip";
+            tooltip.innerHTML = `
+              <strong>${sensorId}</strong><br>
+              Status: ${
+                isActive
+                  ? '<span style="color: #48bb78;">●</span> Actief'
+                  : '<span style="color: #cbd5e0;">●</span> Inactief'
+              }<br>
+              Apparaten: ${deviceCount}
+            `;
+            tooltip.style.cssText = `
+              position: fixed;
+              background: rgba(15, 23, 42, 0.97);
+              padding: 10px 15px;
+              border-radius: 8px;
+              box-shadow: 0 14px 40px rgba(15,23,42,0.9);
+              color: #e5e7eb;
+              font-size: 12px;
+              pointer-events: none;
+              z-index: 1000;
+              left: ${e.clientX + 10}px;
+              top: ${e.clientY + 10}px;
+            `;
+            document.body.appendChild(tooltip);
+
+            group._tooltip = tooltip;
+          });
+
+          group.addEventListener("mouseleave", () => {
+            if (group._tooltip) {
+              group._tooltip.remove();
+              delete group._tooltip;
+            }
+          });
+        });
+      });
+
       loadData();
-      setInterval(loadData, 5000); // Refresh elke 5 seconden
+      // Auto-refresh every 10 seconds
+      setInterval(loadData, 10000);
+
+      // Lazy load charts on scroll (performance optimization)
+      let chartsLoaded = false;
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !chartsLoaded) {
+            chartsLoaded = true;
+            updateCharts();
+          }
+        });
+      });
+
+      // Observe chart containers
+      document.addEventListener("DOMContentLoaded", () => {
+        const chartPanels = document.querySelectorAll(".chart-panel");
+        chartPanels.forEach((panel) => observer.observe(panel));
+      });
+
+      function toggleMap() {
+        const mapContent = document.getElementById("mapContent");
+        const btn = document.querySelector(".map-toggle-btn");
+
+        mapContent.classList.toggle("collapsed");
+        btn.classList.toggle("collapsed");
+      }
+
+      // Navbar active state
+      function setActive(event) {
+        event.preventDefault();
+
+        // Remove active class from all links
+        document.querySelectorAll(".navbar-menu a").forEach((link) => {
+          link.classList.remove("active");
+        });
+
+        // Add active class to clicked link
+        event.currentTarget.classList.add("active");
+      }
+
+      // Scroll to devices section
+      function scrollToDevices(event) {
+        event.preventDefault();
+        const devicesSection = document.getElementById("devices");
+        if (devicesSection) {
+          devicesSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      // Scroll to top
+      function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Preload initial activity
+      updateRecentActivity();
     </script>
   </body>
 </html>

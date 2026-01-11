@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ons Team - BLE Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-pIVpCfB5J6LzYJMK0ZB8o+d5QwDFi1Cdm42Hcps225y7sY9qsK0kGugHgd6Nq35p3xNmPR9U1FVLtZL1YI7y5g=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="navbar-container">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+          <i class="fas fa-wifi"></i>
+          BLE Dashboard
+        </a>
+        <ul class="navbar-menu">
+          <li>
+            <a
+              href="{{ url_for('index') }}"
+              class="{% if active_page == 'dashboard' %}active{% endif %}"
+              ><i class="fas fa-home"></i> Dashboard</a
+            >
+          </li>
+          <li>
+            <a href="{{ url_for('index') }}#devices"
+              ><i class="fas fa-table"></i> Devices</a
+            >
+          </li>
+          <li>
+            <a
+              href="{{ url_for('team') }}"
+              class="{% if active_page == 'team' %}active{% endif %}"
+              ><i class="fas fa-users"></i> Team</a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="hero" style="margin-top: 96px">
+      <div class="container">
+        <div class="hero-content">
+          <div class="header-left">
+            <p class="hero-kicker">Ons team</p>
+            <h1>De mensen achter het BLE Dashboard</h1>
+            <p class="hero-subtitle">
+              Een klein, gefocust team dat samen het BLE-scanningsdashboard
+              heeft ontworpen, gebouwd en verfijnd.
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" style="margin-top: 2rem; margin-bottom: 3rem">
+      <section class="team-section">
+        <div class="team-grid">
+          {% for member in members %}
+          <article class="team-card">
+            <h2 class="team-name">{{ member }}</h2>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+  </body>
+</html>
