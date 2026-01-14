@@ -122,11 +122,11 @@ void connectToWiFi() {
     }
     
     if (WiFi.status() == WL_CONNECTED) {
-        Serial.println("\n✅ WiFi Verbonden!");
+        Serial.println("\nWiFi verbonden.");
         Serial.print("IP: ");
         Serial.println(WiFi.localIP());
     } else {
-        Serial.println("\n❌ WiFi lukt nog niet. We proberen het na de volgende scan weer.");
+        Serial.println("\nWiFi verbinden is nog niet gelukt. We proberen het na de volgende scan opnieuw.");
     }
 }
 
